@@ -1,5 +1,12 @@
 # Changelog
 
+* v2.1.0
+    * Updated runtime and development dependencies, migrated to ESLint flat config and Sass Embedded, and removed obsolete dependencies.
+    * Adapted the report UI to Vine UI 4, including tabs, dialogs, and the module detail panel.
+    * Fixed report generation for grouped or partial Webpack stats and corrected gzip size calculations for binary assets.
+    * Added regression tests for fresh HTML and JSON reports, plus Chromium tests for report interactions.
+    * The development toolchain now requires Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+.
+
 * v2.0.6
     * updated deps
 

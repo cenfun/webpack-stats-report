@@ -61,11 +61,28 @@ webpack(webpackConfig, async (err, stats) => {
 ```
 more details: [options.js](lib/options.js)
 
-## Test
+## Development and tests
+
+Use Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+ for the development toolchain.
+
 ```sh
-npm run test
+npm i
+npm run build       # lint and build dist/webpack-stats-report.js
+npm test            # build and run the Node/Webpack regression tests
 ```
-see [test/test.js](test/test.js)
+
+The tests generate fresh HTML and stats JSON in a temporary directory, without modifying the example reports in `docs/`. To also verify the standalone report UI in Chromium:
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+See [test/test.js](test/test.js).
+
+## Refresh the example reports
+
+Run `npm run docs` after installing dependencies. This rebuilds the report UI and regenerates `docs/stats-report-wsr.{html,json}` and `docs/stats-report-test.{html,json}`. Review and commit those four files to update the GitHub Pages examples. The command does not change `docs/index.html`.
 
 ## Changelog
 see [CHANGELOG.md](CHANGELOG.md)

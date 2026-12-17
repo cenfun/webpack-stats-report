@@ -1,4 +1,4 @@
-const StatsReportPlugin = require('./lib/index.js').StatsReportPlugin;
+const sass = require('sass-embedded');
 const VueLoaderPlugin = require('vue-loader').VueLoaderPlugin;
 const TerserPlugin = require('terser-webpack-plugin');
 const { DefinePlugin } = require('webpack');
@@ -18,13 +18,15 @@ module.exports = {
 
     plugins: [new VueLoaderPlugin(), new DefinePlugin({
         __VUE_OPTIONS_API__: false,
-        __VUE_PROD_DEVTOOLS__: false
-    }), new StatsReportPlugin({
-        title: 'Stats Report - webpack-stats-report',
-        output: 'docs/stats-report-wsr.html',
-        outputStatsJson: true,
-        gzipSize: true
+        __VUE_PROD_DEVTOOLS__: false,
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false
     })],
+
+    // The report intentionally ships as one self-contained script.
+    performance: {
+        maxAssetSize: 320 * 1024,
+        maxEntrypointSize: 320 * 1024
+    },
 
     optimization: {
         // minimize: true, auto enabled with production mode
@@ -41,6 +43,11 @@ module.exports = {
     },
 
     module: {
+        parser: {
+            javascript: {
+                exportsPresence: 'error'
+            }
+        },
         rules: [{
             test: /\.js$/,
             exclude: /node_modules/,
@@ -78,8 +85,10 @@ module.exports = {
                     sourceMap: false
                 }
             }, {
-                // compiles Sass to CSS
-                loader: 'sass-loader'
+                loader: 'sass-loader',
+                options: {
+                    implementation: sass, api: 'modern-compiler'
+                }
             }]
         }, {
             test: /\.vue$/,

@@ -2,20 +2,17 @@
   <div class="vui-main">
     <VuiTab
       v-model="state.tabActive"
+      :options="['Modules', 'Assets']"
+      class="vui-report-header"
     >
       <template #right>
-        <VuiFlex
-          gap="10px"
-          padding="0 10px"
+        <div
           class="vui-title"
+          :title="state.title"
         >
           {{ state.title }}
-        </VuiFlex>
-
-        <VuiFlex
-          gap="10px"
-          padding="0 10px"
-        >
+        </div>
+        <div class="vui-report-links">
           <a
             class="vui-icon vui-icon-webpack"
             :title="'Webpack v'+state.version"
@@ -28,74 +25,64 @@
             href="https://github.com/cenfun/webpack-stats-report"
             target="_blank"
           />
-        </VuiFlex>
-      </template>
-
-      <template #tabs>
-        <div class="vui-flex-row">
-          <div class="vui-icon vui-icon-modules" />
-          <b>Modules</b>
-        </div>
-        <div class="vui-flex-row">
-          <div class="vui-icon vui-icon-assets" />
-          <b>Assets</b>
-        </div>
-      </template>
-      <template #panes>
-        <div>
-          <div class="vui-pane">
-            <div class="vui-filter">
-              <VuiFlex gap="10px">
-                <div><b>Filter:</b></div>
-                <VuiInput
-                  v-model="keywords.modules"
-                  name="name"
-                  placeholder="Name"
-                  width="200px"
-                />
-                <div class="vui-filter-info">
-                  {{ moduleInfo }}
-                </div>
-                <div class="vui-flex-empty" />
-                <div><b>Group by:</b></div>
-                <VuiSwitch
-                  v-model="group.chunk"
-                  label="Chunk"
-                />
-                <VuiSwitch
-                  v-model="group.type"
-                  label="Type"
-                />
-                <VuiSwitch
-                  v-model="group.path"
-                  label="Path"
-                />
-              </VuiFlex>
-            </div>
-            <div class="vui-grid vui-grid-modules vui-flex-auto" />
-          </div>
-        </div>
-        <div>
-          <div class="vui-pane">
-            <div class="vui-filter">
-              <VuiFlex gap="10px">
-                <div><b>Filter:</b></div>
-                <VuiInput
-                  v-model="keywords.assets"
-                  name="name"
-                  placeholder="Name"
-                  width="200px"
-                />
-                <div class="vui-filter-info">
-                  {{ assetInfo }}
-                </div>
-              </VuiFlex>
-            </div>
-            <div class="vui-grid vui-grid-assets vui-flex-auto" />
-          </div>
         </div>
       </template>
     </VuiTab>
+
+    <div
+      v-show="state.tabActive === 0"
+      class="vui-pane"
+    >
+      <div class="vui-filter">
+        <VuiFlex gap="10px">
+          <div><b>Filter:</b></div>
+          <VuiInput
+            v-model="keywords.modules"
+            name="name"
+            placeholder="Name"
+            width="200px"
+          />
+          <div class="vui-filter-info">
+            {{ moduleInfo }}
+          </div>
+          <div class="vui-flex-empty" />
+          <div><b>Group by:</b></div>
+          <VuiSwitch
+            v-model="group.chunk"
+            label="Chunk"
+          />
+          <VuiSwitch
+            v-model="group.type"
+            label="Type"
+          />
+          <VuiSwitch
+            v-model="group.path"
+            label="Path"
+          />
+        </VuiFlex>
+      </div>
+      <div class="vui-grid vui-grid-modules vui-flex-auto" />
+    </div>
+    <div
+      v-show="state.tabActive === 1"
+      class="vui-pane"
+    >
+      <div class="vui-filter">
+        <VuiFlex gap="10px">
+          <div><b>Filter:</b></div>
+          <VuiInput
+            v-model="keywords.assets"
+            name="name"
+            placeholder="Name"
+            width="200px"
+          />
+          <div class="vui-filter-info">
+            {{ assetInfo }}
+          </div>
+        </VuiFlex>
+      </div>
+      <div class="vui-grid vui-grid-assets vui-flex-auto" />
+    </div>
 
     <div
       v-if="state.info"
@@ -122,7 +109,7 @@
       </div>
     </div>
     <VuiFlyover
-      :visible="state.flyoverVisible"
+      v-model="state.flyoverVisible"
       width="50%"
       position="right"
     >
@@ -151,7 +138,10 @@
         </div>
       </div>
     </VuiFlyover>
-    <VuiModal v-model="state.modelVisible">
+    <VuiModal
+      v-model="state.modelVisible"
+      :title="state.modelTitle"
+    >
       <ModalModuleTypes v-show="state.modelId==='types'" />
       <ModalInfo v-show="state.modelId==='info'" />
     </VuiModal>
@@ -162,7 +152,9 @@ import {
     onMounted, watch, computed, shallowReactive, provide
 } from 'vue';
 
-import { components } from 'vine-ui';
+import {
+    VuiInput, VuiFlex, VuiModal, VuiFlyover, VuiSwitch, VuiTab
+} from 'vine-ui';
 import { Grid } from 'turbogrid';
 
 import ModalModuleTypes from './components/modal-module-types.vue';
@@ -176,17 +168,6 @@ import {
     toList, TF, BF
 } from './util/util.js';
 
-
-// console.log(components);
-
-const {
-    VuiInput,
-    VuiFlex,
-    VuiModal,
-    VuiFlyover,
-    VuiSwitch,
-    VuiTab
-} = components;
 
 const state = shallowReactive({
     tabActive: 0,
@@ -300,6 +281,8 @@ watch(() => state.tabActive, (v) => {
         state.gridName = 'modules';
     }
     switchGrid(state.gridName);
+}, {
+    flush: 'post'
 });
 
 watch(group, () => {
@@ -317,7 +300,6 @@ watch(keywords, () => {
 onMounted(async () => {
 
     const statsData = await dataHandler(window.statsData);
-    console.log('statsData', statsData);
 
     state.statsData = statsData;
     state.title = statsData.title;
